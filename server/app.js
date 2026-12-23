@@ -26,6 +26,12 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
     next();
   }
 
+  // Returns the lead only if this user is allowed to see it.
+  function findLead(user, id) {
+    const scope = leadScope(user);
+    return db.prepare(`SELECT * FROM leads WHERE id = ? AND ${scope.where}`).get(Number(id), ...scope.params);
+  }
+
   app.get('/api/health', (req, res) => res.json({ ok: true }));
 
   app.get('/api/users', (req, res) => {
@@ -33,7 +39,6 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
   });
 
   // Public enquiry form.
-    // Public enquiry form.
   app.post('/api/leads', async (req, res) => {
     const { name, email, phone, message, team, submission_id } = req.body ?? {};
     if (!name?.trim() || !email?.includes('@') || !message?.trim()) {
@@ -65,6 +70,11 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
 
     res.status(201).json({ id: Number(result.lastInsertRowid) });
   });
+
+  app.get('/api/stats', (req, res) => {
+    res.json({ leadsToday });
+  });
+
   app.get('/api/leads', requireUser, (req, res) => {
     const scope = leadScope(req.user);
     const leads = db
@@ -81,7 +91,7 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
   });
 
   app.get('/api/leads/:id', requireUser, (req, res) => {
-    const lead = db.prepare('SELECT * FROM leads WHERE id = ?').get(Number(req.params.id));
+    const lead = findLead(req.user, req.params.id);
     if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
     const notes = db
@@ -98,7 +108,7 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
   app.post('/api/leads/:id/notes', requireUser, (req, res) => {
     const text = req.body?.text?.trim();
     if (!text) return res.status(400).json({ error: 'Note text is required' });
-    const lead = db.prepare('SELECT id FROM leads WHERE id = ?').get(Number(req.params.id));
+    const lead = findLead(req.user, req.params.id);
     if (!lead) return res.status(404).json({ error: 'Lead not found' });
 
     const result = db
