@@ -56,3 +56,13 @@ create new file 004_backfill_note_content.sql because 003 is on live so it will 
 **Fix:** Added +05:30 to the `start` time in server/lib/digest.js.
 
 **Test:** test/digest.test.js
+
+## Problem 2: "Leads today" counter drops back to zero
+
+**How I found it:** I read server/app.js and saw that the count was stored in app memory.
+
+**Cause:** It worked on the laptop because it has one copy of app. The live site has many copies ,each with its own count , and a new copy start at zero.
+
+**Fix:** The count now comes from the database, starting at midnight IST.
+
+**Test:** test/stats.test.js
