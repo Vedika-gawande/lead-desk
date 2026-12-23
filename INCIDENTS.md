@@ -46,3 +46,13 @@ create new file 004_backfill_note_content.sql because 003 is on live so it will 
 **Fix:** A manager now sees only the leads in their own team. Opening a lead or adding a note now checks the team first.
 
 **Test:** test/lead-access.test.js
+
+## Problem 1: late-night leads missing from the morning summary
+
+**How I found it:** I read server/lib/digest.js and saw that `end` had +05:30 but `start` did not.
+
+**Cause:** The live server (AWS Lambda) uses UTC, not Indian time. So the summary started at 5:30 AM IST and missed leads from midnight to 5:30 AM.
+
+**Fix:** Added +05:30 to the `start` time in server/lib/digest.js.
+
+**Test:** test/digest.test.js
