@@ -42,6 +42,7 @@ The content column was empty in every row at that time, so it copied no rows.
 **Fix:** A manager now sees only the leads in their own team. Opening a lead or adding a note now checks the team first.
 
 **Test:** test/lead-access.test.js
+**Mistake I found later:** While testing in the browser, members got "Request failed (500)". My edit to access.js had removed the member rule. I restored it and added a test for members.
 
 ## Problem 1: late-night leads missing from the morning summary
 
