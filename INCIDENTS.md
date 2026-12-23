@@ -12,3 +12,16 @@ Earlier: "test": "node --test test/"
 
 ## Fix: 
     Later : "test": "node --test test/*.test.js",
+
+
+## Problem 5: notes show up empty after the migration
+
+**How I found it:** 
+After reading the 003_notes_content.sql
+**Cause:** 
+UPDATE notes SET content = body WHERE content IS NOT NULL;
+When this line ran, the content column was empty in every row, so it copied no rows.
+**Fix:** 
+create new file 004_backfill_note_content.sql because 003 is on live so it will never run again so this choice was used
+
+**Test:** test/notes-migration.test.js
