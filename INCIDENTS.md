@@ -1,28 +1,24 @@
-# Incidents
-
 ## Setup: `npm test` failed with MODULE_NOT_FOUND
 
-## How I found it:
-    Found it when I try to run the test cases.
+**How I found it:** I found it when I tried to run the test cases.
 
-## Cause: 
-    Newer Node version expects different pattern so changed it in package.json
+**Cause:** Newer Node versions expect a file pattern here, not a folder. The old script was `"test": "node --test test/"`.
 
-Earlier: "test": "node --test test/"
-
-## Fix: 
-    Later : "test": "node --test test/*.test.js",
-
+**Fix:** Changed it in package.json to `"test": "node --test test/*.test.js"`.
 
 ## Problem 5: notes show up empty after the migration
 
-**How I found it:** 
-After reading the 003_notes_content.sql
-**Cause:** 
+**How I found it:** By reading 003_notes_content.sql.
+
+**Cause:** The migration ran this line:
+
+```sql
 UPDATE notes SET content = body WHERE content IS NOT NULL;
-When this line ran, the content column was empty in every row, so it copied no rows.
-**Fix:** 
-create new file 004_backfill_note_content.sql because 003 is on live so it will never run again so this choice was used
+```
+
+The content column was empty in every row at that time, so it copied no rows.
+
+**Fix:** Created a new file, 004_backfill_note_content.sql. 003 has already run on the live site, so it will never run again.
 
 **Test:** test/notes-migration.test.js
 
@@ -56,6 +52,8 @@ create new file 004_backfill_note_content.sql because 003 is on live so it will 
 **Fix:** Added +05:30 to the `start` time in server/lib/digest.js.
 
 **Test:** test/digest.test.js
+The README says the server clock is IST, but Lambda uses UTC by default.
+
 
 ## Problem 2: "Leads today" counter drops back to zero
 
