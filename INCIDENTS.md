@@ -36,3 +36,13 @@ create new file 004_backfill_note_content.sql because 003 is on live so it will 
 **Fix:** The database now allows each submission_id only once. The email is sent only when id is unique.
 
 **Test:** test/duplicate-leads.test.js
+
+## Problem 4: sales manager can see Accounts leads
+
+**How I found it:** I read server/lib/access.js and saw that the || condition gave both roles full access. I also saw that opening a lead or adding a note did not check the user's team.
+
+**Cause:** Manager and admin got the same access. Also, opening a lead or adding a note had no permission check.
+
+**Fix:** A manager now sees only the leads in their own team. Opening a lead or adding a note now checks the team first.
+
+**Test:** test/lead-access.test.js
