@@ -62,17 +62,17 @@ export function createApp({ db, mailer = createMailer(db), clock = () => new Dat
       body: `Hi ${name.trim()}, thanks for getting in touch. Our ${leadTeam} team will reply shortly.`,
     });
 
-    if (clock().toDateString() !== counterDay) {
-      counterDay = clock().toDateString();
-      leadsToday = 0;
-    }
-    leadsToday += 1;
+    
 
     res.status(201).json({ id: Number(result.lastInsertRowid) });
   });
 
+    // Counted from the database, so every copy of the API gives the same answer.
   app.get('/api/stats', (req, res) => {
-    res.json({ leadsToday });
+    const today = new Date(clock().getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const start = new Date(`${today}T00:00:00+05:30`).toISOString();
+    const { count } = db.prepare('SELECT COUNT(*) AS count FROM leads WHERE created_at >= ?').get(start);
+    res.json({ leadsToday: count });
   });
 
   app.get('/api/leads', requireUser, (req, res) => {
