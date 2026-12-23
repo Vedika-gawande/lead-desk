@@ -66,3 +66,13 @@ create new file 004_backfill_note_content.sql because 003 is on live so it will 
 **Fix:** The count now comes from the database, starting at midnight IST.
 
 **Test:** test/stats.test.js
+
+## Problem 3: leads list takes several seconds to load
+
+**How I found it:** I read the GET /api/leads route and saw database queries inside a loop over the leads.
+
+**Cause:** For every lead, the app asked the database two more questions (owner name and note count). Each query takes about 10 ms, so 300 leads took about 6 seconds.
+
+**Fix:** One query now returns the leads with their owner names and note counts. I also added an index on notes.lead_id.
+
+**Test:** test/lead-list.test.js
